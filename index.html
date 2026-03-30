@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Digital Card Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; }
+        
+        .card-bg-full {
+            background-size: cover;
+            background-position: center;
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+        }
+
+        .text-overlay {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%;
+            padding: 40px 30px 30px;
+            background: linear-gradient(0deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0) 100%);
+            z-index: 5;
+        }
+
+        .profile-card { 
+            background: white; 
+            border-radius: 2.5rem; 
+            overflow: hidden; 
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15); 
+        }
+
+        .info-tile { 
+            background: #ffffff; 
+            border-radius: 1.25rem; 
+            padding: 1.2rem; 
+            display: flex; 
+            gap: 1rem; 
+            align-items: center; 
+            border: 1px solid #eef2f6;
+            transition: all 0.3s ease;
+        }
+
+        .loader-spin { border-top-color: currentColor; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <div id="top-bar" class="bg-red-600 text-white py-4 px-6 flex justify-between items-center sticky top-0 z-50 shadow-md">
+        <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+            <span class="text-xs font-black uppercase tracking-[0.2em]">Safety Card Pro</span>
+        </div>
+        <button onclick="openModal('pin-modal')" class="p-2 bg-white/10 hover:bg-white/20 rounded-full transition-all">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+        </button>
+    </div>
+
+    <div id="main-loader" class="flex flex-col items-center justify-center h-[80vh]">
+        <div class="w-12 h-12 border-4 border-gray-200 loader-spin rounded-full text-red-600"></div>
+        <p class="mt-4 text-gray-400 text-[10px] font-bold uppercase tracking-widest">Loading Profile...</p>
+    </div>
+
+    <div id="profile-container" class="max-w-md mx-auto px-5 pt-8 hidden">
+        <div class="profile-card relative border border-gray-100 pb-10">
+            
+            <div id="hero-bg" class="relative bg-slate-200 min-h-[450px]">
+                <div id="human-full-pic" class="card-bg-full"></div>
+                <div class="text-overlay">
+                    <h1 id="view-name" class="text-3xl font-extrabold text-white tracking-tight leading-tight">Child Name</h1>
+                    <div class="flex items-center gap-3 mt-2">
+                        <span class="px-2 py-1 bg-red-600 text-white text-[9px] font-black rounded uppercase tracking-tighter">Verified ID</span>
+                        <p id="view-id" class="text-[11px] text-gray-300 font-mono font-bold uppercase">---</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="info-list" class="px-6 mt-8 space-y-4">
+                </div>
+
+            <div class="px-6 mt-10">
+                <a id="view-call" href="#" class="flex items-center justify-between bg-green-600 p-5 rounded-2xl text-white shadow-xl active:scale-95 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-white/20 p-2 rounded-full"><i data-lucide="phone-call" class="w-6 h-6"></i></div>
+                        <div>
+                            <p class="text-[10px] font-bold uppercase opacity-80 tracking-widest">Emergency Call</p>
+                            <p id="view-phone" class="text-xl font-black tracking-tight"></p>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-6 h-6 opacity-40"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="pin-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[100] hidden items-center justify-center p-6">
+        <div class="bg-white rounded-[2.5rem] p-10 max-w-xs w-full text-center shadow-2xl">
+            <div class="w-16 h-16 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="lock" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-xl font-black mb-1 text-slate-800">Admin Access</h3>
+            <p class="text-slate-400 text-[10px] font-bold uppercase mb-8 tracking-widest">Enter Security PIN</p>
+            <input type="password" id="pin-input" class="w-full text-center text-4xl font-black border-b-4 border-slate-100 focus:border-red-600 focus:outline-none mb-10 transition-colors" maxlength="4" placeholder="••••">
+            <div class="flex gap-4">
+                <button onclick="closeModal('pin-modal')" class="flex-1 py-4 text-slate-400 font-bold uppercase text-[10px]">Cancel</button>
+                <button onclick="checkPin()" class="flex-1 py-4 bg-slate-900 text-white rounded-2xl font-bold uppercase text-[10px] shadow-lg active:scale-95 transition-all">Verify</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="fixed inset-0 bg-white z-[200] hidden overflow-y-auto">
+        <div class="max-w-md mx-auto p-6 pb-20">
+            <div class="flex justify-between items-center mb-10 sticky top-0 bg-white py-4 z-10 border-b border-dashed border-slate-200">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800">Update Profile</h2>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Editing Card Details</p>
+                </div>
+                <button onclick="closeModal('edit-modal')" class="p-3 bg-slate-100 text-slate-500 rounded-full hover:bg-red-50 hover:text-red-600 transition-all">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div id="edit-form-fields" class="space-y-6">
+                </div>
+
+            <div class="mt-12 p-6 bg-slate-50 rounded-3xl border border-slate-100">
+                <label class="text-[10px] font-bold uppercase text-red-500 block mb-3 tracking-widest">Security Admin PIN</label>
+                <input id="inp-new-pin" type="password" maxlength="4" placeholder="Update 4-Digit PIN" class="w-full p-4 bg-white rounded-2xl border border-slate-200 focus:ring-2 focus:ring-red-500 outline-none font-bold text-center text-2xl">
+            </div>
+
+            <button onclick="saveData()" id="save-btn" class="w-full mt-10 py-6 bg-red-600 text-white rounded-[2rem] font-black uppercase tracking-[0.2em] shadow-2xl shadow-red-200 active:scale-95 transition-all">
+                Save & Update
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // SCRIPT URL Updated to your provided one
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzhQyvaPfrHw_MGhXWptjhsu9F3k3bG2RkSXPK9t-1b2QTq-1EJfl2kqEf8FYJ1hJEI/exec";
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const PROFILE_ID = urlParams.get('id') || "ID-001";
+        let userData = {};
+
+        async function init() {
+            try {
+                const res = await fetch(`${SCRIPT_URL}?id=${PROFILE_ID}`);
+                const result = await res.json();
+                if (result.success) { 
+                    userData = result.data; 
+                    renderView(); 
+                } else { 
+                    document.getElementById('main-loader').innerHTML = `
+                        <div class="text-center p-10">
+                            <i data-lucide="alert-circle" class="w-12 h-12 text-red-500 mx-auto mb-4"></i>
+                            <p class="text-slate-800 font-black uppercase text-sm">Profile Not Found</p>
+                            <p class="text-slate-400 text-xs mt-2 font-bold">Please check the ID and try again.</p>
+                        </div>
+                    `; 
+                    lucide.createIcons();
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function renderView() {
+            document.getElementById('view-name').innerText = userData.Child_Name || "No Name";
+            document.getElementById('view-id').innerText = "Card ID: " + userData.ID;
+            document.getElementById('view-phone').innerText = userData.Phone1 || "---";
+            document.getElementById('view-call').href = `tel:${userData.Phone1}`;
+
+            if(userData.Photo && userData.Photo.length > 10) {
+                document.getElementById('human-full-pic').style.backgroundImage = `url('${userData.Photo}')`;
+            }
+
+            const tiles = [
+                {icon: 'users', label: 'Guardian', val: `${userData.Guardian_Name || ''} (${userData.Relation || 'Guardian'})`},
+                {icon: 'droplets', label: 'Blood Group', val: userData.Blood_Group},
+                {icon: 'alert-octagon', label: 'Allergy', val: userData.Allergy},
+                {icon: 'activity', label: 'Medical Condition', val: userData.Medical_Condition},
+                {icon: 'pill', label: 'Medicine Info', val: userData.Medicine_Details},
+                {icon: 'map-pin', label: 'Address', val: userData.Address},
+                {icon: 'phone-forwarded', label: 'Secondary Contact', val: userData.Phone2}
+            ];
+
+            let listHtml = "";
+            tiles.forEach(t => {
+                if(t.val && t.val !== "null" && t.val !== "" && t.val !== " ()") {
+                    listHtml += `
+                        <div class="info-tile">
+                            <div class="w-10 h-10 bg-slate-50 text-slate-400 rounded-xl flex items-center justify-center">
+                                <i data-lucide="${t.icon}" class="w-5 h-5"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">${t.label}</p>
+                                <p class="text-sm font-extrabold text-slate-700 leading-tight">${t.val}</p>
+                            </div>
+                        </div>`;
+                }
+            });
+            
+            document.getElementById('info-list').innerHTML = listHtml;
+            document.getElementById('main-loader').classList.add('hidden');
+            document.getElementById('profile-container').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function checkPin() {
+            const input = document.getElementById('pin-input').value;
+            if(input == (userData.Admin_PIN || "1234")) {
+                setupEditForm();
+                closeModal('pin-modal');
+                openModal('edit-modal');
+            } else { 
+                alert("Wrong PIN! Access Denied."); 
+            }
+            document.getElementById('pin-input').value = "";
+        }
+
+        function setupEditForm() {
+            const fields = [
+                {id: 'childName', label: 'Child Full Name', val: userData.Child_Name},
+                {id: 'guardianName', label: 'Guardian Name', val: userData.Guardian_Name},
+                {id: 'relation', label: 'Relationship', val: userData.Relation},
+                {id: 'phone1', label: 'Emergency Contact 1', val: userData.Phone1},
+                {id: 'phone2', label: 'Emergency Contact 2', val: userData.Phone2},
+                {id: 'blood', label: 'Blood Group', val: userData.Blood_Group},
+                {id: 'allergy', label: 'Allergies', val: userData.Allergy},
+                {id: 'condition', label: 'Medical Condition', val: userData.Medical_Condition},
+                {id: 'medicine', label: 'Current Medicine', val: userData.Medicine_Details},
+                {id: 'address', label: 'Home Address', val: userData.Address},
+                {id: 'photo', label: 'Profile Photo URL', val: userData.Photo}
+            ];
+            
+            let formHtml = "";
+            fields.forEach(f => {
+                formHtml += `
+                    <div>
+                        <label class="text-[10px] font-bold uppercase text-slate-400 block mb-2 tracking-widest">${f.label}</label>
+                        <input id="inp-${f.id}" value="${f.val || ''}" class="w-full p-4 bg-slate-50 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-red-500 focus:bg-white outline-none font-bold text-slate-700 transition-all">
+                    </div>`;
+            });
+            document.getElementById('edit-form-fields').innerHTML = formHtml;
+            document.getElementById('inp-new-pin').value = userData.Admin_PIN || "1234";
+        }
+
+        async function saveData() {
+            const btn = document.getElementById('save-btn');
+            const originalText = btn.innerText;
+            btn.innerText = "Syncing Data..."; btn.disabled = true;
+            
+            const data = { 
+                id: PROFILE_ID, 
+                pin: document.getElementById('inp-new-pin').value,
+                childName: document.getElementById('inp-childName').value,
+                guardianName: document.getElementById('inp-guardianName').value,
+                relation: document.getElementById('inp-relation').value,
+                phone1: document.getElementById('inp-phone1').value,
+                phone2: document.getElementById('inp-phone2').value,
+                blood: document.getElementById('inp-blood').value,
+                allergy: document.getElementById('inp-allergy').value,
+                condition: document.getElementById('inp-condition').value,
+                medicine: document.getElementById('inp-medicine').value,
+                address: document.getElementById('inp-address').value,
+                photo: document.getElementById('inp-photo').value
+            };
+
+            try {
+                const response = await fetch(SCRIPT_URL, { 
+                    method: 'POST', 
+                    body: JSON.stringify(data) 
+                });
+                if(response.ok) {
+                    alert("Profile Updated Successfully!");
+                    location.reload();
+                } else {
+                    throw new Error();
+                }
+            } catch (e) { 
+                alert("Failed to save. Please check your connection."); 
+                btn.innerText = originalText; 
+                btn.disabled = false; 
+            }
+        }
+
+        function openModal(id) { 
+            const modal = document.getElementById(id);
+            modal.style.display = (id === 'edit-modal' ? 'block' : 'flex');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal(id) { 
+            document.getElementById(id).style.display = 'none'; 
+            document.body.style.overflow = 'auto';
+        }
+        
+        init();
+    </script>
+</body>
+</html>
